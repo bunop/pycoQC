@@ -1,4 +1,4 @@
-# pycoQC v3.0.0 
+# pycoQC v3.1.0 
 
 ## PycoQC in not maintained anymore, If you are interested in continuing the delelopment of this repository please contact me to discuss an eventual ownership transfer (adrien.leger at protonmail dot com)
 

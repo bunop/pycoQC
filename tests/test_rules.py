@@ -70,3 +70,42 @@ def test_check_arg_coerces_and_enforces_the_upper_bound():
     assert check_arg("x", "7.5", float, min=0, max=60) == 7.5
     with pytest.raises(Exception, match="too high"):
         check_arg("q", 70, float, max=60)
+
+
+def _two_run_summary(tmp_path, with_duration=True):
+    """Run A: reads starting at 0, 100 and 200 s, 50 s long each (ends at 250). Run B: reads starting at 0 and 3600 s."""
+    import gzip
+    head = "filename\tread_id\trun_id\tchannel\tstart_time\tduration\tsequence_length_template\tmean_qscore_template\n"
+    if not with_duration:
+        head = head.replace("duration\t", "")
+    rows = [("A", 0), ("A", 100), ("A", 200), ("B", 0), ("B", 3600)]
+    path = tmp_path / "two_runs.txt.gz"
+    with gzip.open(path, "wt") as fh:
+        fh.write(head)
+        for i, (run, start) in enumerate(rows):
+            d = "50\t" if with_duration else ""
+            fh.write("f%d.fast5\tread%d\trun%s\t%d\t%d\t%s1000\t9.0\n" % (i, i, run, 1 + i, start, d))
+    return str(path)
+
+
+def test_rule008_the_next_run_starts_one_unit_after_the_end_of_the_previous_one(tmp_path):
+    parser = pycoQC_parse(summary_file=[_two_run_summary(tmp_path)], runid_list=["runA", "runB"], quiet=True)
+    b = parser.reads_df[parser.reads_df["run_id"] == "runB"]["start_time"]
+    assert sorted(b) == [251, 3851]  # run A ends at 200 + 50 = 250, so B is shifted by 251
+
+
+def test_rule008_without_a_duration_column_a_run_ends_at_its_last_start(tmp_path):
+    parser = pycoQC_parse(summary_file=[_two_run_summary(tmp_path, with_duration=False)], runid_list=["runA", "runB"], quiet=True)
+    b = parser.reads_df[parser.reads_df["run_id"] == "runB"]["start_time"]
+    assert sorted(b) == [201, 3801]
+
+
+def test_rule008_a_run_id_without_reads_is_an_error(tmp_path):
+    with pytest.raises(pycoQCError):
+        pycoQC_parse(summary_file=[_two_run_summary(tmp_path)], runid_list=["runA", "runZ", "runB"], quiet=True)
+
+
+def test_rule010_the_run_duration_is_the_sum_of_the_durations_of_the_runs(tmp_path):
+    parser = pycoQC_parse(summary_file=[_two_run_summary(tmp_path)], runid_list=["runA", "runB"], quiet=True)
+    plot = pycoQC_plot(parser=parser, sample=0, quiet=True)
+    assert plot._run_duration(plot.all_df) == (200 + 3600) / 3600

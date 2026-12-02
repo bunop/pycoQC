@@ -125,7 +125,9 @@ class pycoQC_plot ():
             return np.sum(list(self.ref_len_dict.values()))
 
     def _run_duration(self, df):
-        return float(np.ptp(df["start_time"]))/3600
+        # RULE-010 (3.1.0): the sum of the duration of each run, not the span of the concatenated timeline
+        g = df.groupby("run_id")["start_time"]
+        return float((g.max()-g.min()).astype("float64").sum())/3600
 
     def _active_channels(self, df):
         return int(df["channel"].nunique())

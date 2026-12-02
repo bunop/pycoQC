@@ -1,4 +1,4 @@
-# Welcome to pycoQC v3.0.0 documentation
+# Welcome to pycoQC v3.1.0 documentation
 
 ![logo](pictures/pycoQC_long.svg)
 

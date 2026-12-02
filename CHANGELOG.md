@@ -1,5 +1,12 @@
 # pycoQC Changelog
 
+### 3.1.0 (behavior fixes for runs that hold several run ids)
+
+* Fix: a `--runid_list` (or summary) run id that has no reads is an error (`pycoQCError`); it used to turn the start times of every later run into NaN
+* Change: with several runs, the next run starts one unit after the end of the previous run, where a run ends when its last read ends (`start_time` + `duration`); without a `duration` column it still ends at its last `start_time`. Time axes of multi-run reports shift accordingly
+* Change: the run duration in the summary (`run_duration`) is the sum of the durations of each run, not the span of the concatenated timeline (gaps between runs no longer count). Single-run files are unchanged
+* Single-run summaries give the same results as 3.0.0
+
 ### 3.0.0 (uplift to Python 3.12+)
 
 Runs on Python 3.12 to 3.14 with numpy 2.5, scipy 1.18, pandas 3.1, plotly 7.2, jinja2 3.1, h5py 3.16 and pysam 0.24. Use pycoQC 2.5.2 for Python 3.6 to 3.11.
