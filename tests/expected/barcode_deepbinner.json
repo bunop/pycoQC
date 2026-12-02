@@ -5,7 +5,7 @@
   },
   "All Reads": {
     "run": {
-      "run_duration": 47.50697048611111,
+      "run_duration": 47.502587951024374,
       "active_channels": 495,
       "runid_number": 2,
       "barcodes_number": 9
@@ -632,7 +632,7 @@
   },
   "Pass Reads": {
     "run": {
-      "run_duration": 47.50697048611111,
+      "run_duration": 47.502587951024374,
       "active_channels": 484,
       "runid_number": 2,
       "barcodes_number": 9

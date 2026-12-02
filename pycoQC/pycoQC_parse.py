@@ -136,7 +136,7 @@ class pycoQC_parse ():
             df = self._select_df_columns (
                 df = df,
                 required_colnames = ["read_id", "run_id", "channel", "start_time", "read_len", "mean_qscore"],
-                optional_colnames = ["calibration", "barcode"])
+                optional_colnames = ["calibration", "barcode", "duration"])
 
         # Collect stats
         n = len(df)
@@ -310,7 +310,15 @@ class pycoQC_parse ():
         runid_start = OrderedDict()
         for runid in runid_list:
             self.logger.info ("\t\tProcessing reads with Run_ID {} / time offset: {}".format(runid, increment_time))
-            max_val = df['start_time'][df["run_id"] == runid].max()
+            run_mask = df["run_id"] == runid
+            # RULE-008 (3.1.0): a run id without reads is an error, it used to turn the offsets into NaN
+            if not run_mask.any():
+                raise pycoQCError("Run ID {} has no reads".format(runid))
+            # A run ends when its last read ends (start + duration); without a duration column it ends at its last start
+            if "duration" in df:
+                max_val = (df.loc[run_mask, "start_time"] + df.loc[run_mask, "duration"].fillna(0)).max()
+            else:
+                max_val = df['start_time'][run_mask].max()
             df.loc[df["run_id"] == runid, 'start_time'] += increment_time
             runid_start[runid] = increment_time
             increment_time += max_val+1
